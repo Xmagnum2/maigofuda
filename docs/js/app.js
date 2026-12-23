@@ -73,24 +73,26 @@ const locate = () => new Promise((ok, ng) => {
   navigator.geolocation.getCurrentPosition(p => ok({ lat: p.coords.latitude, lon: p.coords.longitude }), e => ng(new Error(e.code === 1 ? '位置情報が許可されていません。ブラウザの設定で許可してから、もう一度引いてください。' : '今いる場所が分かりませんでした。空の見える場所で、もう一度引いてください。')), { enableHighAccuracy: true, timeout: 15000, maximumAge: 20000 });
 });
 async function draw(again) {
-  if (draw.busy) return; const id = draw.busy = {}, t0 = Date.now(); searching(); play('knock');
+  if (draw.busy) return; const id = draw.busy = {}, t0 = Date.now(); searching(); play('knock'); let down = null; // 地図のサーバーが答えないときの理由
   try {
     if (set.demo) { me = Demo.HOME_POINT; places = Demo.demoPlaces; }
-    else if (!again) { const p = await locate(), R = reach(set.min) * 1.5; if (!places || !me || dist(p, places.at) > 150 || places.r < R) { const l = await fetchPlaces(p, R); places = Object.assign(l, { at: p, r: R }); } me = p; map.origin(p); }
+    else if (!again) { const p = await locate(), R = reach(set.min) * 1.5; if (!places || !me || dist(p, places.at) > 150 || places.r < R) { const l = set.mood === 'today' ? null : await fetchPlaces(p, R).catch(e => { down = e; return null; }); places = l && Object.assign(l, { at: p, r: R }); } me = p; map.origin(p); }
     const left = again ? offer.left - 1 : 2, passed = again ? [...offer.passed, offer.dest.id] : [], dark = !set.demo && isNight();
     if (!set.demo && todays(me).length) await locateCards();
     const seen = [...mine().map(w => w.dest.id), ...passed], ev = set.mood === 'today' || (set.mood === 'any' && Math.random() < .6) ? pickToday(set.demo ? null : me, seen) : null;
-    let dest = ev ?? pick(places, me, set.min, set.mood, mine().map(w => w.dest.id), passed, dark), loose = false;
+    const evd = ev ?? (down || !places ? pickToday(set.demo ? null : me, seen) : null); if (!evd && !places) { if (!down) places = Object.assign(await fetchPlaces(me, reach(set.min) * 1.5), { at: me, r: reach(set.min) * 1.5 }); else throw down; }
+    places ??= []; let dest = evd ?? pick(places, me, set.min, set.mood, mine().map(w => w.dest.id), passed, dark), loose = false;
     if (!dest && set.mood !== 'any') { dest = pick(places, me, set.min, 'any', mine().map(w => w.dest.id), passed, dark); loose = true; }
     if (!dest) dest = pick(places, me, set.min, 'any', [], passed, dark);
     if (!dest) throw new Error('この近くでは行き先が見つかりませんでした。時間を長くして、もう一度引いてください。');
     $('#toast').classList.remove('on'); if (!calm()) await new Promise(r => setTimeout(r, Math.max(0, 520 - (Date.now() - t0)))); if (draw.busy !== id) return; // さがしている間に戻られた
-    offer = { dest, left, passed, loose }; offered(true);
+    if (!places.at && !set.demo) places = null; offer = { dest, left, passed, loose }; offered(true);
   } catch (e) { if (draw.busy !== id) return; toast(e.message); if (offer) offered(); else home(); } finally { if (draw.busy === id) draw.busy = null; }
 }
 function searching() {
   top_(`<button class="tab" data-a="back">${icon.back}もどる</button>`); on('back', () => { draw.busy = null; home(); }, $('#top')); full(true); handEl.hidden = true;
-  show(`<div class="draw"><div class="plate back sway"></div><p role="status">札をさがしています</p><div class="ghost"></div></div>`);
+  show(`<div class="draw"><div class="plate back sway"></div><p role="status" id="wait">札をさがしています</p><div class="ghost"></div></div>`);
+  setTimeout(() => { const w = $('#wait'); if (w) w.textContent = '地図のサーバーが混んでいます。聞きなおしています'; }, 5000);
 }
 // 今日の一覧から選んだ札
 function chosen(c) { if (!me && set.demo) me = Demo.HOME_POINT; offer = { dest: c, left: 0, passed: [], picked: true }; offered(true); }
