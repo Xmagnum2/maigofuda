@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>まいごふだ</title>
+<meta name="claude:search" content="行き先を札で引く散歩のアプリ「まいごふだ」。時間を決めて札を引くと近所の行き先が一つ決まり、着くとお題が届く。中目黒のまわりで今日やっている催しの札もある。裏紙にボールペンで描いたような手描きの地図。散歩アプリ、おでかけゲーム、迷子になる散歩。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="札を引いて、方角だけで歩く。迷子になるための散歩アプリ。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="まいごふだ">
+<meta property="og:description" content="札を引いて、方角だけで歩く。迷子になるための散歩アプリ。">
+<meta property="og:url" content="https://xmagnum2.github.io/maigofuda/">
+<meta property="og:image" content="https://xmagnum2.github.io/maigofuda/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="js/app.js">
+<link rel="modulepreload" href="js/util.js">
+<link rel="modulepreload" href="js/store.js">
+<link rel="modulepreload" href="js/odai.js">
+<link rel="modulepreload" href="js/places.js">
+<link rel="modulepreload" href="js/mapview.js">
+<link rel="modulepreload" href="js/pen.js">
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/sketch.js">
+<link rel="modulepreload" href="js/dial.js">
+<link rel="modulepreload" href="js/quest.js">
+<link rel="modulepreload" href="js/trips.js">
+<link rel="modulepreload" href="js/feel.js">
+<link rel="modulepreload" href="js/share.js">
+<link rel="modulepreload" href="js/duo.js">
+<link rel="modulepreload" href="js/atlas.js">
+<link rel="modulepreload" href="js/backup.js">
+<link rel="modulepreload" href="js/town.js">
+<link rel="modulepreload" href="js/today.js">
+</head>
+<body>
+<main id="app">
+  <div id="stage"><canvas id="map" role="img" aria-label="歩いた道の地図"></canvas><div id="hand" hidden></div><header id="top"></header><a id="osm" hidden href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a><div id="nudge" role="status" aria-live="polite"></div></div>
+  <section id="panel" aria-live="off"><h1>まいごふだ</h1><p>札を用意しています</p></section>
+</main>
+<div id="page" role="region" aria-label="記録とお出かけ" hidden></div>
+<dialog id="sheet"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>このアプリを使うには、ブラウザのJavaScriptを有効にしてください。</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
